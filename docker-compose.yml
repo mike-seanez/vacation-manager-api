@@ -1,0 +1,52 @@
+version: "3.9"
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: vacation_manager_mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: vacation_manager
+      MYSQL_USER: admin
+      MYSQL_PASSWORD: vacation-manager-2025
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./docker/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-prootpassword"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    networks:
+      - backend
+
+  api:
+    build: .
+    container_name: vacation_manager_api
+    restart: always
+    ports:
+      - "4000:4000"
+    environment:
+      PORT: 4000
+    depends_on:
+      mysql:
+        condition: service_healthy
+    command: >
+      sh -c "chmod +x docker/wait-for-mysql.sh &&
+             ./docker/wait-for-mysql.sh mysql vacation-manager-2025 admin &&
+             npx ts-node src/scripts/sync-db.ts &&
+             npm run dev"
+    volumes:
+      - .:/usr/src/app
+      - /usr/src/app/node_modules
+    networks:
+      - backend
+
+volumes:
+  mysql_data:
+
+networks:
+  backend:
