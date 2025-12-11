@@ -31,7 +31,6 @@ export class DatabaseHelper {
     }
 
     private createSequelizeInstance(): Sequelize {
-        console.log(`[DatabaseHelper][createSequelizeInstance] DB_HOST: ${DB_HOST}, DB_PORT: ${DB_PORT}, DB_NAME: ${DB_NAME}, DB_USER: ${DB_USER}, DB_PASS: ${DB_PASS}`);
         return new Sequelize({
             host: DB_HOST,
             port: Number.parseInt(DB_PORT, 10),

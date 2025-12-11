@@ -17,7 +17,6 @@ export const createBlogEntry = async (req: Request, res: Response) => {
 
         // Create blog block
         for (const block of blocks) {
-            console.log(block);
             await blog_blocks.create({
                 blog_entry_id: newEntry.id,
                 block_type: block.block_type,

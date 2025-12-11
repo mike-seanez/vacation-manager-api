@@ -4,10 +4,10 @@
 --  LANGUAGE: English
 --  AUTHOR: Miguel Rodriguez
 -- ==========================================================
-CREATE DATABASE IF NOT EXISTS vacation-manager CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS vacation_manager CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
-CREATE USER IF NOT EXISTS 'admin'@'%' IDENTIFIED BY 'vacation-manager';
-GRANT ALL PRIVILEGES ON vacation-manager.* TO 'admin'@'%';
+CREATE USER IF NOT EXISTS 'admin'@'%' IDENTIFIED BY 'vacation_manager';
+GRANT ALL PRIVILEGES ON vacation_manager.* TO 'admin'@'%';
 FLUSH PRIVILEGES;
 
 

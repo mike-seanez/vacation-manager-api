@@ -6,7 +6,6 @@ import { Op } from "sequelize";
 import { vacation_balances } from "../models/vacation_balances";
 
 export const registerUser = async (req: Request, res: Response) => {
-  console.log('Enter the funct');
   try {
     const {
       employee_id,

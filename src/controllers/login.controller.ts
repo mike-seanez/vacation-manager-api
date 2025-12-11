@@ -62,7 +62,6 @@ export const loginUser = async (req: Request, res: Response) => {
             uro: user.dataValues.role_id,
             iat: getSecondsSinceEpoch(new Date()),
         });
-        console.log('responseCont ', responseContents);
         return res.status(responseStatus).json(responseContents);
 
     } catch (e) {
