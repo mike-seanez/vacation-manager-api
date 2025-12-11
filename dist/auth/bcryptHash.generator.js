@@ -40,7 +40,7 @@ const bcrypt = __importStar(require("bcrypt"));
  */
 const BCRYPT_SALT_ROUNDS = 10;
 async function generateHashFromString(value) {
-    console.log(`[hash.generator] Attempting to generate hash from string of length: "${value.length}"...`);
+    // console.log(`[hash.generator] Attempting to generate hash from string of length: "${value.length}"...`);
     const salt = await bcrypt.genSalt(BCRYPT_SALT_ROUNDS);
     return bcrypt.hash(value, salt);
 }

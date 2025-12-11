@@ -8,8 +8,7 @@
     "dev": "nodemon --watch src --exec ts-node src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
-    "sync-db": "npx ts-node src/scripts/sync-db.ts",
-    "generate-db-models": "sequelize-auto -h 127.0.0.1 -d vacation_manager -u admin -x vacation-manager-2025 -p 3306 --dialect mysql -o ./models_test -l ts"
+    "sync-db": "npx ts-node src/scripts/sync-db.ts"
   },
   "keywords": [],
   "author": "",

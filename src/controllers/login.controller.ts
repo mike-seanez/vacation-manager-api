@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { users } from "../models/users";
-import { ConfigFileHelper } from '../config';
+import { config } from '../config/index';
 import * as CryptoJS from 'crypto-js';
 import * as bcrypt from 'bcrypt';
 import { generateJwt, getSecondsSinceEpoch } from '../auth/jwt.generator';
@@ -10,15 +10,12 @@ interface AuthResponse {
 }
 
 
-const configFileHelper = ConfigFileHelper.getInstance();
-configFileHelper.loadConfigFile();
-
 function obfuscateKey(secret: string) {
     return secret.split('').reverse().join('') + 'XyZ';
 }
 
 export const encryptionKey = async (req: Request, res: Response) => {
-    const SECRET_KEY = configFileHelper.getConfigValue().authentication.login.secretKey;
+    const SECRET_KEY = config.authentication.login.secretKey;
     const obfuscatedKey = obfuscateKey(SECRET_KEY);
     res.json({ encryptionKey: obfuscatedKey });
 };
@@ -42,7 +39,7 @@ export const loginUser = async (req: Request, res: Response) => {
             });
         }
 
-        const SECRET_KEY = configFileHelper.getConfigValue().authentication.login.secretKey;
+        const SECRET_KEY = config.authentication.login.secretKey;
         const passwordBytes = CryptoJS.AES.decrypt(password, SECRET_KEY);
         const decryptedPassword = passwordBytes.toString(CryptoJS.enc.Utf8);
         if (!decryptedPassword || !user.dataValues.password) {

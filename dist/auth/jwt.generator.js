@@ -4,12 +4,10 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.generateJwt = exports.getSecondsSinceEpoch = void 0;
-const config_1 = require("../config");
+const index_1 = require("../config/index");
 const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
-const configFileHelper = config_1.ConfigFileHelper.getInstance();
-configFileHelper.loadConfigFile();
 // Read the server auth configurations from the config JSON file
-const authConfigs = configFileHelper.getConfigValue().authentication.jwt;
+const authConfigs = index_1.config.authentication.jwt;
 /**
  * Simple function to get any given date in seconds since epoch
  * @returns number Seconds since the "ECMAScript epoch"

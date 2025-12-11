@@ -1,10 +1,8 @@
 /* eslint-disable import/prefer-default-export,no-underscore-dangle */
 import { Sequelize } from 'sequelize';
-import { ConfigFileHelper } from '../config';
+import { config } from '../config/index';
 import { initModels } from './init-models';
 
-const configFileHelper = ConfigFileHelper.getInstance();
-configFileHelper.loadConfigFile();
 
 // DB Constants
 const {
@@ -13,7 +11,7 @@ const {
     DB_NAME,
     DB_USER,
     DB_PASS,
-} = configFileHelper.getConfigValue().database;
+} = config.database;
 
 export class DatabaseHelper {
     private _isInitialized: boolean;

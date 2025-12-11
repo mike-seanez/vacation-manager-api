@@ -1,4 +1,4 @@
-import { ConfigFileHelper } from '../config';
+import { config } from '../config/index';
 import jwt from 'jsonwebtoken';
 import type { SignOptions } from 'jsonwebtoken';
     
@@ -9,11 +9,8 @@ export interface JwtUserData {
     iat: number;    
 }
 
-const configFileHelper = ConfigFileHelper.getInstance();
-configFileHelper.loadConfigFile();
-
 // Read the server auth configurations from the config JSON file
-const authConfigs = configFileHelper.getConfigValue().authentication.jwt;
+const authConfigs = config.authentication.jwt;
 
 /**
  * Simple function to get any given date in seconds since epoch

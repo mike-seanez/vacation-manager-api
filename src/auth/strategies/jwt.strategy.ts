@@ -2,15 +2,12 @@ import { NextFunction, Request, Response } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import passport from 'passport';
 import { Strategy as JwtStrategy, ExtractJwt, StrategyOptions } from 'passport-jwt';
-import { ConfigFileHelper } from '../../config';
+import { config } from '../../config/index';
 import { users, usersAttributes } from '../../models/users';
 import { JwtUserData } from '../jwt.generator';
 
-const configFileHelper = ConfigFileHelper.getInstance();
-configFileHelper.loadConfigFile();
-
 // Read the server auth configurations from the config JSON file
-const authConfigs = configFileHelper.getConfigValue().authentication.jwt;
+const authConfigs = config.authentication.jwt;
 
 const strategyOpts: StrategyOptions = {
     jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),

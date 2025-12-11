@@ -3,12 +3,10 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.DatabaseHelper = void 0;
 /* eslint-disable import/prefer-default-export,no-underscore-dangle */
 const sequelize_1 = require("sequelize");
-const config_1 = require("../config");
+const index_1 = require("../config/index");
 const init_models_1 = require("./init-models");
-const configFileHelper = config_1.ConfigFileHelper.getInstance();
-configFileHelper.loadConfigFile();
 // DB Constants
-const { DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASS, } = configFileHelper.getConfigValue().database;
+const { DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASS, } = index_1.config.database;
 class DatabaseHelper {
     _isInitialized;
     _sequelize;

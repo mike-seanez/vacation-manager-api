@@ -35,17 +35,15 @@ var __importStar = (this && this.__importStar) || (function () {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.loginUser = exports.encryptionKey = void 0;
 const users_1 = require("../models/users");
-const config_1 = require("../config");
+const index_1 = require("../config/index");
 const CryptoJS = __importStar(require("crypto-js"));
 const bcrypt = __importStar(require("bcrypt"));
 const jwt_generator_1 = require("../auth/jwt.generator");
-const configFileHelper = config_1.ConfigFileHelper.getInstance();
-configFileHelper.loadConfigFile();
 function obfuscateKey(secret) {
     return secret.split('').reverse().join('') + 'XyZ';
 }
 const encryptionKey = async (req, res) => {
-    const SECRET_KEY = configFileHelper.getConfigValue().authentication.login.secretKey;
+    const SECRET_KEY = index_1.config.authentication.login.secretKey;
     const obfuscatedKey = obfuscateKey(SECRET_KEY);
     res.json({ encryptionKey: obfuscatedKey });
 };
@@ -66,7 +64,7 @@ const loginUser = async (req, res) => {
                 error: 'User not found',
             });
         }
-        const SECRET_KEY = configFileHelper.getConfigValue().authentication.login.secretKey;
+        const SECRET_KEY = index_1.config.authentication.login.secretKey;
         const passwordBytes = CryptoJS.AES.decrypt(password, SECRET_KEY);
         const decryptedPassword = passwordBytes.toString(CryptoJS.enc.Utf8);
         if (!decryptedPassword || !user.dataValues.password) {

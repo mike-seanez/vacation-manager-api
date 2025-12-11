@@ -1,15 +1,22 @@
-FROM node:20-alpine
+# ------ STAGE 1: Build ------
+FROM node:20-alpine AS build
+WORKDIR /app
 
-# Install bash and MySQL client
-RUN apk add --no-cache bash mysql-client
-
-WORKDIR /usr/src/app
-
-COPY package*.json ./
-RUN npm install
+COPY package*.json tsconfig*.json ./
+RUN npm ci
 
 COPY . .
+RUN npm run build
 
-EXPOSE 4000
+# ------ STAGE 2: Runtime ------
+FROM node:20-alpine
+ENV NODE_ENV=production
+WORKDIR /app
 
-CMD ["npm", "run", "dev"]
+COPY package*.json ./
+RUN npm ci --omit=dev
+
+COPY --from=build /app/dist ./dist
+
+EXPOSE 3000
+CMD ["node", "dist/server.js"]

@@ -1,13 +1,13 @@
 -- ==========================================================
---  DATABASE: vacation_manager
+--  DATABASE: vacation-manager
 --  DESCRIPTION: Blog + Vacation & Work Permit Management
 --  LANGUAGE: English
 --  AUTHOR: Miguel Rodriguez
 -- ==========================================================
-CREATE DATABASE IF NOT EXISTS vacation_manager CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS vacation-manager CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
-CREATE USER IF NOT EXISTS 'admin'@'%' IDENTIFIED BY 'vacation-manager-2025';
-GRANT ALL PRIVILEGES ON vacation_manager.* TO 'admin'@'%';
+CREATE USER IF NOT EXISTS 'admin'@'%' IDENTIFIED BY 'vacation-manager';
+GRANT ALL PRIVILEGES ON vacation-manager.* TO 'admin'@'%';
 FLUSH PRIVILEGES;
 
 
@@ -34,11 +34,17 @@ CREATE TABLE users (
   password VARCHAR(255) NOT NULL, -- bcrypt hash
   join_date DATE NOT NULL,
   role_id INT NOT NULL,
+  avatar VARCHAR(255),
   preferred_language ENUM('es', 'en') DEFAULT 'es',
+  employee_id VARCHAR(100) UNIQUE,
+  department_id INT,
+  phone VARCHAR(20),
+  address VARCHAR(255),
   active BOOLEAN DEFAULT TRUE,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  FOREIGN KEY (role_id) REFERENCES roles(id)
+  FOREIGN KEY (role_id) REFERENCES roles(id),
+  FOREIGN KEY (department_id) REFERENCES departments(id)
 );
 
 -- ==========================================================

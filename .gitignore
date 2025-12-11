@@ -1,5 +1,6 @@
 # Ignore files
 .env
+.env.local
 .node_modules
 .DS_Store
 node_modules
@@ -9,3 +10,6 @@ package-lock.json
 .vscode/
 .idea/
 private-config.json
+dist
+/dist
+dist/

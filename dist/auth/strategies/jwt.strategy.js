@@ -7,12 +7,11 @@ exports.createUserTypeValidatorMiddleware = exports.UserTypes = exports.logJwtIn
 const http_status_codes_1 = require("http-status-codes");
 const passport_1 = __importDefault(require("passport"));
 const passport_jwt_1 = require("passport-jwt");
-const config_1 = require("../../config");
+const index_1 = require("../../config/index");
 const users_1 = require("../../models/users");
-const configFileHelper = config_1.ConfigFileHelper.getInstance();
-configFileHelper.loadConfigFile();
 // Read the server auth configurations from the config JSON file
-const authConfigs = configFileHelper.getConfigValue().authentication.jwt;
+const authConfigs = index_1.config.authentication.jwt;
+console.log('authConfigs', authConfigs);
 const strategyOpts = {
     jwtFromRequest: passport_jwt_1.ExtractJwt.fromAuthHeaderAsBearerToken(),
     secretOrKey: authConfigs.signKey,
@@ -20,17 +19,15 @@ const strategyOpts = {
 };
 // Finally, configure the strategy and add it to the "passport" package
 passport_1.default.use(new passport_jwt_1.Strategy(strategyOpts, async (decodedJwtPayload, done) => {
-    console.log('[verifyCallback] Decoded JWT sucessfully! Payload:', decodedJwtPayload);
+    // console.log('[verifyCallback] Decoded JWT sucessfully! Payload:', decodedJwtPayload);
     try {
         const userInstance = await users_1.users.findByPk(decodedJwtPayload.uid);
         if (!userInstance) {
-            console.log('[verifyCallback] DB user lookup result: null');
             return done(null, false);
         }
         // Safely read attributes from the Sequelize instance
         const u = userInstance.toJSON();
         const isActive = Boolean(u.active);
-        console.log('[verifyCallback] DB user lookup result:', { id: u.id, active: u.active, role_id: u.role_id });
         if (isActive) {
             return done(null, userInstance);
         }
@@ -68,7 +65,7 @@ exports.jwtRequired = jwtRequired;
  */
 const logJwtInformationMiddleware = (req, _res, next) => {
     const authenticatedUser = req.user;
-    console.log('[jwtInfoMiddleware] Authenticated user via JWT:', authenticatedUser.toJSON());
+    // console.log('[jwtInfoMiddleware] Authenticated user via JWT:', authenticatedUser.toJSON());
     next();
 };
 exports.logJwtInformationMiddleware = logJwtInformationMiddleware;
@@ -87,8 +84,8 @@ const createUserTypeValidatorMiddleware = (userType) => {
     return (req, res, next) => {
         const authenticatedUser = req.user;
         const useTypeHasPermissionsToExecute = authenticatedUser?.role_id === UserTypes[userType];
-        console.log('[userTypeValidatorMiddleware] User via JWT:', authenticatedUser.toJSON());
-        console.log(`user of type "${authenticatedUser?.role_id}" has "${userType}" permissions?`, useTypeHasPermissionsToExecute);
+        // console.log('[userTypeValidatorMiddleware] User via JWT:', authenticatedUser.toJSON());
+        // console.log(`user of type "${authenticatedUser?.role_id}" has "${userType}" permissions?`, useTypeHasPermissionsToExecute);
         if (useTypeHasPermissionsToExecute) {
             next();
         }

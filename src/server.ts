@@ -6,14 +6,11 @@ import passport from 'passport';
 
 import baseRouter from './routes/baseRouter';
 
-import { ConfigFileHelper } from './config';
 import { DatabaseHelper } from './models/DatabaseHelper';
 
-const configFileHelper = ConfigFileHelper.getInstance();
-configFileHelper.loadConfigFile();
 export const databaseHelper = new DatabaseHelper();
 
-const PORT = Number(process.env.PORT) || configFileHelper.getConfigValue().serverPort;
+const PORT = Number(process.env.PORT) || 3000;
 
 const app = express();
 app.disable('x-powered-by');
