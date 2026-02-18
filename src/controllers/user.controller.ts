@@ -18,7 +18,8 @@ export const registerUser = async (req: Request, res: Response) => {
       department_id,
       phone,
       address,
-      role_id
+      role_id,
+      person_in_charge_id,
     } = req.body;
 
     const hashedPassword = await generateHashFromString(password);
@@ -35,6 +36,7 @@ export const registerUser = async (req: Request, res: Response) => {
       phone,
       address,
       role_id,
+      person_in_charge_id,
     });
 
     const today = new Date();
@@ -92,7 +94,13 @@ export const getAllUsers = async (req: Request, res: Response) => {
       },
       where: {
         active: true,
-      }
+      },
+      include: [
+        {
+          model: vacation_balances, as: 'vacation_balances',
+          attributes: ["year", "available_days"],
+        },
+      ],
     });
     res.status(200).json(response);
   } catch (error) {
@@ -147,41 +155,45 @@ export const updateUser = async (req: Request, res: Response) => {
       full_name,
       email,
       username,
-      password,
       join_date,
       position,
       department_id,
       phone,
       address,
-      role_id
+      role_id,
+      person_in_charge_id,
     } = req.body;
 
     const user = await users.findByPk(id);
-    if (!user || !user.active) {
+    if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
 
-    user.employee_id = employee_id;
-    user.full_name = full_name;
-    user.email = email;
-    user.username = username;
-    user.password = password ? await bcrypt.hash(password, 10) : user.password;
-    user.join_date = join_date;
-    user.position = position;
-    user.department_id = department_id;
-    user.phone = phone;
-    user.address = address;
-    user.role_id = role_id;
+    const updates: any = {};
+    if (employee_id !== undefined) updates.employee_id = employee_id;
+    if (full_name !== undefined) updates.full_name = full_name;
+    if (email !== undefined) updates.email = email;
+    if (username !== undefined) updates.username = username;
+    if (join_date !== undefined) {
+      const jd = new Date(join_date);
+      updates.join_date = isNaN(jd.getTime()) ? join_date : jd.toISOString().split('T')[0];
+    }
+    if (position !== undefined) updates.position = position;
+    if (department_id !== undefined) updates.department_id = Number(department_id);
+    if (phone !== undefined) updates.phone = phone;
+    if (address !== undefined) updates.address = address;
+    if (role_id !== undefined) updates.role_id = Number(role_id);
+    if (person_in_charge_id !== undefined) updates.person_in_charge_id = Number(person_in_charge_id);
 
-    await user.save();
+    await user.update(updates);
     res.status(200).json({
       message: "User updated successfully",
       user: {
-        id: user.id,
-        employee_id: user.employee_id,
-        full_name: user.full_name,
-        email: user.email,
-        username: user.username,
+        id: user.getDataValue('id'),
+        employee_id: user.getDataValue('employee_id'),
+        full_name: user.getDataValue('full_name'),
+        email: user.getDataValue('email'),
+        username: user.getDataValue('username'),
       },
     });
   } catch (error) {
@@ -194,11 +206,10 @@ export const deleteUser = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const user = await users.findByPk(id);
-    if (!user || !user.active) {
+    if (!user || !user.getDataValue('active')) {
       return res.status(404).json({ message: "User not found" });
     }
-    user.active = 0;
-    await user.save();
+    await user.update({ active: 0 });
     res.status(200).json({ message: "User deleted successfully" });
   } catch (error) {
     console.error(error);

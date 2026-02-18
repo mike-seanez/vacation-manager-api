@@ -28,10 +28,11 @@ export interface usersAttributes {
     department_id?: number;
     phone?: string;
     address?: string;
+    person_in_charge_id?: number;
 }
 export type usersPk = "id";
 export type usersId = users[usersPk];
-export type usersOptionalAttributes = "id" | "birth_date" | "position" | "preferred_language" | "active" | "created_at" | "updated_at" | "department_id" | "phone" | "address";
+export type usersOptionalAttributes = "id" | "birth_date" | "position" | "preferred_language" | "active" | "created_at" | "updated_at" | "department_id" | "phone" | "address" | "person_in_charge_id";
 export type usersCreationAttributes = Optional<usersAttributes, usersOptionalAttributes>;
 export declare class users extends Model<usersAttributes, usersCreationAttributes> implements usersAttributes {
     id: number;
@@ -51,6 +52,7 @@ export declare class users extends Model<usersAttributes, usersCreationAttribute
     department_id?: number;
     phone?: string;
     address?: string;
+    person_in_charge_id?: number;
     department: departments;
     getDepartment: Sequelize.BelongsToGetAssociationMixin<departments>;
     setDepartment: Sequelize.BelongsToSetAssociationMixin<departments, departmentsId>;

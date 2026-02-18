@@ -1,18 +1,13 @@
 "use strict";
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.deleteUser = exports.updateUser = exports.getUserById = exports.newUsersThisMonth = exports.getAllUsers = exports.registerUser = void 0;
 const users_1 = require("../models/users");
-const bcrypt_1 = __importDefault(require("bcrypt"));
 const bcryptHash_generator_1 = require("../auth/bcryptHash.generator");
 const sequelize_1 = require("sequelize");
 const vacation_balances_1 = require("../models/vacation_balances");
 const registerUser = async (req, res) => {
-    console.log('Enter the funct');
     try {
-        const { employee_id, full_name, email, username, password, join_date, position, department_id, phone, address, role_id } = req.body;
+        const { employee_id, full_name, email, username, password, join_date, position, department_id, phone, address, role_id, person_in_charge_id, } = req.body;
         const hashedPassword = await (0, bcryptHash_generator_1.generateHashFromString)(password);
         const newUser = await users_1.users.create({
             employee_id,
@@ -26,6 +21,7 @@ const registerUser = async (req, res) => {
             phone,
             address,
             role_id,
+            person_in_charge_id,
         });
         const today = new Date();
         const jd = new Date(join_date);
@@ -85,7 +81,13 @@ const getAllUsers = async (req, res) => {
             },
             where: {
                 active: true,
-            }
+            },
+            include: [
+                {
+                    model: vacation_balances_1.vacation_balances, as: 'vacation_balances',
+                    attributes: ["year", "available_days"],
+                },
+            ],
         });
         res.status(200).json(response);
     }
@@ -138,31 +140,45 @@ exports.getUserById = getUserById;
 const updateUser = async (req, res) => {
     try {
         const { id } = req.params;
-        const { employee_id, full_name, email, username, password, join_date, position, department_id, phone, address, role_id } = req.body;
+        const { employee_id, full_name, email, username, join_date, position, department_id, phone, address, role_id, person_in_charge_id, } = req.body;
         const user = await users_1.users.findByPk(id);
-        if (!user || !user.active) {
+        if (!user) {
             return res.status(404).json({ message: "User not found" });
         }
-        user.employee_id = employee_id;
-        user.full_name = full_name;
-        user.email = email;
-        user.username = username;
-        user.password = password ? await bcrypt_1.default.hash(password, 10) : user.password;
-        user.join_date = join_date;
-        user.position = position;
-        user.department_id = department_id;
-        user.phone = phone;
-        user.address = address;
-        user.role_id = role_id;
-        await user.save();
+        const updates = {};
+        if (employee_id !== undefined)
+            updates.employee_id = employee_id;
+        if (full_name !== undefined)
+            updates.full_name = full_name;
+        if (email !== undefined)
+            updates.email = email;
+        if (username !== undefined)
+            updates.username = username;
+        if (join_date !== undefined) {
+            const jd = new Date(join_date);
+            updates.join_date = isNaN(jd.getTime()) ? join_date : jd.toISOString().split('T')[0];
+        }
+        if (position !== undefined)
+            updates.position = position;
+        if (department_id !== undefined)
+            updates.department_id = Number(department_id);
+        if (phone !== undefined)
+            updates.phone = phone;
+        if (address !== undefined)
+            updates.address = address;
+        if (role_id !== undefined)
+            updates.role_id = Number(role_id);
+        if (person_in_charge_id !== undefined)
+            updates.person_in_charge_id = Number(person_in_charge_id);
+        await user.update(updates);
         res.status(200).json({
             message: "User updated successfully",
             user: {
-                id: user.id,
-                employee_id: user.employee_id,
-                full_name: user.full_name,
-                email: user.email,
-                username: user.username,
+                id: user.getDataValue('id'),
+                employee_id: user.getDataValue('employee_id'),
+                full_name: user.getDataValue('full_name'),
+                email: user.getDataValue('email'),
+                username: user.getDataValue('username'),
             },
         });
     }
@@ -176,11 +192,10 @@ const deleteUser = async (req, res) => {
     try {
         const { id } = req.params;
         const user = await users_1.users.findByPk(id);
-        if (!user || !user.active) {
+        if (!user || !user.getDataValue('active')) {
             return res.status(404).json({ message: "User not found" });
         }
-        user.active = 0;
-        await user.save();
+        await user.update({ active: 0 });
         res.status(200).json({ message: "User deleted successfully" });
     }
     catch (error) {

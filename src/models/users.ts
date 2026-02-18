@@ -29,11 +29,12 @@ export interface usersAttributes {
   department_id?: number;
   phone?: string;
   address?: string;
+  person_in_charge_id?: number;
 }
 
 export type usersPk = "id";
 export type usersId = users[usersPk];
-export type usersOptionalAttributes = "id" | "birth_date" | "position" | "preferred_language" | "active" | "created_at" | "updated_at" | "department_id" | "phone" | "address";
+export type usersOptionalAttributes = "id" | "birth_date" | "position" | "preferred_language" | "active" | "created_at" | "updated_at" | "department_id" | "phone" | "address" | "person_in_charge_id";
 export type usersCreationAttributes = Optional<usersAttributes, usersOptionalAttributes>;
 
 export class users extends Model<usersAttributes, usersCreationAttributes> implements usersAttributes {
@@ -54,6 +55,7 @@ export class users extends Model<usersAttributes, usersCreationAttributes> imple
   department_id?: number;
   phone?: string;
   address?: string;
+  person_in_charge_id?: number;
 
   // users belongsTo departments via department_id
   department!: departments;
@@ -254,6 +256,14 @@ export class users extends Model<usersAttributes, usersCreationAttributes> imple
     address: {
       type: DataTypes.STRING(255),
       allowNull: true
+    },
+    person_in_charge_id: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      references: {
+        model: 'users',
+        key: 'id'
+      }
     }
   }, {
     sequelize,
@@ -304,6 +314,13 @@ export class users extends Model<usersAttributes, usersCreationAttributes> imple
         using: "BTREE",
         fields: [
           { name: "department_id" },
+        ]
+      },
+      {
+        name: "person_in_charge_id",
+        using: "BTREE",
+        fields: [
+          { name: "person_in_charge_id" },
         ]
       },
     ]

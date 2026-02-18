@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getPendingVacations = exports.rejectVacation = exports.acceptVacation = exports.getRejectedVacationsByUserId = exports.getApprovedVacationsByUserId = exports.getPendingVacationsByUserId = exports.getActiveVacationsByUserId = exports.getVacationsByUserId = exports.getVacationById = exports.checkVacationElegibility = exports.getVacationBalance = exports.updateVacation = exports.deleteVacation = exports.getAllVacations = exports.createVacation = void 0;
+const mail_helper_1 = require("../helpers/mail.helper");
 const departments_1 = require("../models/departments");
 const users_1 = require("../models/users");
 const vacation_balances_1 = require("../models/vacation_balances");
@@ -8,6 +9,10 @@ const vacation_requests_1 = require("../models/vacation_requests");
 const createVacation = async (req, res) => {
     try {
         const { start_date, end_date, user_id, total_days, reason } = req.body;
+        const personInCharge = await users_1.users.findByPk(user_id);
+        if (!personInCharge) {
+            return res.status(200).json({ message: "Person in charge not found" });
+        }
         const vacation = await vacation_requests_1.vacation_requests.create({
             start_date,
             end_date,
@@ -16,6 +21,7 @@ const createVacation = async (req, res) => {
             status: "pending",
             reason,
         });
+        await (0, mail_helper_1.sendPersonInChargeNewVacationRequestMail)(personInCharge.dataValues.email, vacation.user);
         res.status(201).json(vacation);
     }
     catch (error) {
@@ -271,23 +277,42 @@ const acceptVacation = async (req, res) => {
         if (!vacation) {
             return res.status(404).json({ message: "Vacation not found" });
         }
-        await vacation.update({
-            status: "approved",
-            reviewed_by: user.dataValues.id,
-        });
-        // Update user's balance
-        const userBalance = await vacation_balances_1.vacation_balances.findOne({
-            where: {
-                user_id: vacation.dataValues.user_id,
-            },
-        });
-        if (!userBalance) {
-            return res.status(404).json({ message: "Balance not found" });
+        if (user.dataValues.id === vacation.user.person_in_charge_id) {
+            await vacation.update({
+                status: "preapproved",
+                reviewed_by: user.dataValues.id,
+            });
+            const personInCharge = await users_1.users.findByPk(vacation.user.person_in_charge_id);
+            if (!personInCharge) {
+                return res.status(200).json({ message: "Person in charge not found" });
+            }
+            const humanResourcesActive = await users_1.users.findAll({
+                where: {
+                    role_id: 2,
+                    active: 1,
+                }
+            });
+            await (0, mail_helper_1.aproveNewVacationRequestMail)(personInCharge, vacation.user, humanResourcesActive);
         }
-        await userBalance.update({
-            available_days: userBalance.dataValues.available_days - vacation.dataValues.total_days,
-            used_days: userBalance.dataValues?.used_days ? userBalance.dataValues.used_days + vacation.dataValues.total_days : vacation.dataValues.total_days,
-        });
+        else if (user.dataValues.id !== vacation.user.person_in_charge_id && user.dataValues.role_id === 2) {
+            await vacation.update({
+                status: "approved",
+                reviewed_by: user.dataValues.id,
+            });
+            // Update user's balance
+            const userBalance = await vacation_balances_1.vacation_balances.findOne({
+                where: {
+                    user_id: vacation.dataValues.user_id,
+                },
+            });
+            if (!userBalance) {
+                return res.status(404).json({ message: "Balance not found" });
+            }
+            await userBalance.update({
+                available_days: userBalance.dataValues.available_days - vacation.dataValues.total_days,
+                used_days: userBalance.dataValues?.used_days ? userBalance.dataValues.used_days + vacation.dataValues.total_days : vacation.dataValues.total_days,
+            });
+        }
         res.status(200).json(vacation);
     }
     catch (error) {

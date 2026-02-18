@@ -20,6 +20,7 @@ class users extends sequelize_1.Model {
     department_id;
     phone;
     address;
+    person_in_charge_id;
     // users belongsTo departments via department_id
     department;
     getDepartment;
@@ -218,6 +219,14 @@ class users extends sequelize_1.Model {
             address: {
                 type: sequelize_1.DataTypes.STRING(255),
                 allowNull: true
+            },
+            person_in_charge_id: {
+                type: sequelize_1.DataTypes.INTEGER,
+                allowNull: true,
+                references: {
+                    model: 'users',
+                    key: 'id'
+                }
             }
         }, {
             sequelize,
@@ -268,6 +277,13 @@ class users extends sequelize_1.Model {
                     using: "BTREE",
                     fields: [
                         { name: "department_id" },
+                    ]
+                },
+                {
+                    name: "person_in_charge_id",
+                    using: "BTREE",
+                    fields: [
+                        { name: "person_in_charge_id" },
                     ]
                 },
             ]

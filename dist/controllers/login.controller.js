@@ -48,17 +48,35 @@ const encryptionKey = async (req, res) => {
     res.json({ encryptionKey: obfuscatedKey });
 };
 exports.encryptionKey = encryptionKey;
+const findUserByAttribute = async (attribute, usernameOrEmail) => {
+    return users_1.users.findOne({
+        attributes: [
+            'id',
+            'username',
+            'password',
+            'email',
+            'role_id',
+        ],
+        where: {
+            [attribute]: usernameOrEmail,
+            active: 1,
+        },
+    });
+};
 const loginUser = async (req, res) => {
-    const email = req.body.email;
+    const usernameOrEmail = req.body.email;
     const password = req.body.password;
     const responseContents = {};
     const responseStatus = 200;
     try {
-        const user = await users_1.users.findOne({
-            where: {
-                email,
-            }
-        });
+        const userViaUsername = await findUserByAttribute('username', usernameOrEmail);
+        const userViaEmail = await findUserByAttribute('email', usernameOrEmail);
+        const user = userViaUsername ?? userViaEmail;
+        // const user = await users.findOne({
+        //     where: {
+        //         email,
+        //     }
+        // })
         if (!user) {
             return res.status(401).json({
                 error: 'User not found',
@@ -85,7 +103,6 @@ const loginUser = async (req, res) => {
             uro: user.dataValues.role_id,
             iat: (0, jwt_generator_1.getSecondsSinceEpoch)(new Date()),
         });
-        console.log('responseCont ', responseContents);
         return res.status(responseStatus).json(responseContents);
     }
     catch (e) {

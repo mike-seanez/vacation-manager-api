@@ -7,7 +7,7 @@ export interface vacation_requestsAttributes {
     start_date: string;
     end_date: string;
     total_days: number;
-    status?: 'pending' | 'approved' | 'denied';
+    status?: 'pending' | 'approved' | 'denied' | 'preapproved';
     reason?: string;
     response?: string;
     reviewed_by?: number;

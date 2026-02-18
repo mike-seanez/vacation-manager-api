@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-export declare const createVacation: (req: Request, res: Response) => Promise<void>;
+export declare const createVacation: (req: Request, res: Response) => Promise<Response<any, Record<string, any>> | undefined>;
 export declare const getAllVacations: (req: Request, res: Response) => Promise<void>;
 export declare const deleteVacation: (req: Request, res: Response) => Promise<Response<any, Record<string, any>> | undefined>;
 export declare const updateVacation: (req: Request, res: Response) => Promise<Response<any, Record<string, any>> | undefined>;

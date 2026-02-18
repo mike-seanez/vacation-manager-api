@@ -20,18 +20,39 @@ export const encryptionKey = async (req: Request, res: Response) => {
     res.json({ encryptionKey: obfuscatedKey });
 };
 
+const findUserByAttribute = async (attribute: 'username' | 'email', usernameOrEmail: string): Promise<users | null> => {
+    return users.findOne({
+        attributes: [
+            'id',
+            'username',
+            'password',
+            'email',
+            'role_id',
+        ],
+        where: {
+            [attribute]: usernameOrEmail,
+            active: 1,
+        },
+    });
+};
+
 export const loginUser = async (req: Request, res: Response) => {
-    const email = req.body.email as string;
+    const usernameOrEmail = req.body.email as string;
     const password = req.body.password as string;
     const responseContents: AuthResponse = {};
     const responseStatus = 200;
 
     try {
-        const user = await users.findOne({
-            where: {
-                email,
-            }
-        })
+
+        const userViaUsername = await findUserByAttribute('username', usernameOrEmail);
+        const userViaEmail = await findUserByAttribute('email', usernameOrEmail);
+        const user = userViaUsername ?? userViaEmail;
+
+        // const user = await users.findOne({
+        //     where: {
+        //         email,
+        //     }
+        // })
 
         if (!user) {
             return res.status(401).json({

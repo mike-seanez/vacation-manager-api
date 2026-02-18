@@ -11,7 +11,6 @@ const index_1 = require("../../config/index");
 const users_1 = require("../../models/users");
 // Read the server auth configurations from the config JSON file
 const authConfigs = index_1.config.authentication.jwt;
-console.log('authConfigs', authConfigs);
 const strategyOpts = {
     jwtFromRequest: passport_jwt_1.ExtractJwt.fromAuthHeaderAsBearerToken(),
     secretOrKey: authConfigs.signKey,
