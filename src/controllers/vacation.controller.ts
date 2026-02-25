@@ -63,8 +63,8 @@ export const getAllVacations = async (req: Request, res: Response) => {
 
 export const deleteVacation = async (req: Request, res: Response) => {
     try {
-        const { id } = req.params;
-        const vacation = await vacation_requests.findByPk(id);
+        const id = req.params.id;
+        const vacation = await vacation_requests.findByPk(id as string);
         if (!vacation) {
             return res.status(404).json({ message: "Vacation not found" });
         }
@@ -78,9 +78,9 @@ export const deleteVacation = async (req: Request, res: Response) => {
 
 export const updateVacation = async (req: Request, res: Response) => {
     try {
-        const { id } = req.params;
+        const id = req.params.id;
         const { start_date, end_date, reason, total_days } = req.body;
-        const vacation = await vacation_requests.findByPk(id);
+        const vacation = await vacation_requests.findByPk(id as string);
         if (!vacation) {
             return res.status(404).json({ message: "Vacation not found" });
         }

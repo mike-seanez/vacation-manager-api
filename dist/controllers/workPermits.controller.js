@@ -38,7 +38,7 @@ const getAllWorkPermits = async (req, res) => {
 exports.getAllWorkPermits = getAllWorkPermits;
 const getWorkPermitById = async (req, res) => {
     try {
-        const { id } = req.params;
+        const id = req.params.id;
         const workPermit = await work_permits_1.work_permits.findByPk(id);
         if (!workPermit) {
             return res.status(200).json({ message: "Work permit not found" });
@@ -137,7 +137,7 @@ const getRejectedWorkPermitsByUserId = async (req, res) => {
 exports.getRejectedWorkPermitsByUserId = getRejectedWorkPermitsByUserId;
 const updateWorkPermit = async (req, res) => {
     try {
-        const { id } = req.params;
+        const id = req.params.id;
         const { status, permit_date, start_time, end_time, reason } = req.body;
         const user = req.user;
         const workPermit = await work_permits_1.work_permits.findByPk(id);
@@ -167,7 +167,7 @@ const updateWorkPermit = async (req, res) => {
 exports.updateWorkPermit = updateWorkPermit;
 const deleteWorkPermit = async (req, res) => {
     try {
-        const { id } = req.params;
+        const id = req.params.id;
         const user = req.user;
         const workPermit = await work_permits_1.work_permits.findByPk(id);
         if (!workPermit) {
@@ -190,7 +190,7 @@ const deleteWorkPermit = async (req, res) => {
 exports.deleteWorkPermit = deleteWorkPermit;
 const acceptWorkPermit = async (req, res) => {
     try {
-        const { id } = req.params;
+        const id = req.params.id;
         const user = req.user;
         const workPermit = await work_permits_1.work_permits.findByPk(id);
         if (!workPermit) {
@@ -216,7 +216,7 @@ const acceptWorkPermit = async (req, res) => {
 exports.acceptWorkPermit = acceptWorkPermit;
 const rejectWorkPermit = async (req, res) => {
     try {
-        const { id } = req.params;
+        const id = req.params.id;
         const user = req.user;
         const workPermit = await work_permits_1.work_permits.findByPk(id);
         if (!workPermit) {
