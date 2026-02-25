@@ -27,8 +27,8 @@ export const getAllDepartments = async (req: Request, res: Response) => {
 
 export const deleteDepartment = async (req: Request, res: Response) => {
     try {
-        const { id } = req.params;
-        const department = await departments.findByPk(id);
+        const id = req.params.id;
+        const department = await departments.findByPk(id as string);
         if (!department) {
             return res.status(404).json({ message: "Department not found" });
         }

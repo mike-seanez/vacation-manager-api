@@ -52,7 +52,7 @@ exports.getAllBlogEntries = getAllBlogEntries;
 // Get a blog entry by ID with associated blocks
 const getBlogEntryById = async (req, res) => {
     try {
-        const { id } = req.params;
+        const id = req.params.id;
         const entry = await blog_entries_1.blog_entries.findByPk(id, {
             include: [{ model: blog_blocks_1.blog_blocks, as: 'blog_blocks' },
                 { model: users_1.users, as: 'author' }
@@ -72,7 +72,7 @@ exports.getBlogEntryById = getBlogEntryById;
 // Update a blog entry
 const updateBlogEntry = async (req, res) => {
     try {
-        const { id } = req.params;
+        const id = req.params.id;
         const { title, cover_image, blocks } = req.body;
         const user = req.user;
         const entry = await blog_entries_1.blog_entries.findByPk(id);
@@ -111,7 +111,7 @@ exports.updateBlogEntry = updateBlogEntry;
 // Delete a blog entry
 const deleteBlogEntry = async (req, res) => {
     try {
-        const { id } = req.params;
+        const id = req.params.id;
         const user = req.user;
         const entry = await blog_entries_1.blog_entries.findByPk(id);
         if (!entry) {

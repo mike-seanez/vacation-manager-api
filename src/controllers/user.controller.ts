@@ -131,8 +131,8 @@ export const newUsersThisMonth = async (req: Request, res: Response) => {
 
 export const getUserById = async (req: Request, res: Response) => {
   try {
-    const { id } = req.params;
-    const user = await users.findByPk(id, {
+    const id = req.params.id;
+    const user = await users.findByPk(id as string, {
       attributes: {
         exclude: ["password"],
       },
@@ -149,7 +149,7 @@ export const getUserById = async (req: Request, res: Response) => {
 
 export const updateUser = async (req: Request, res: Response) => {
   try {
-    const { id } = req.params;
+    const id = req.params.id;
     const {
       employee_id,
       full_name,
@@ -164,7 +164,7 @@ export const updateUser = async (req: Request, res: Response) => {
       person_in_charge_id,
     } = req.body;
 
-    const user = await users.findByPk(id);
+    const user = await users.findByPk(id as string);
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
@@ -204,8 +204,8 @@ export const updateUser = async (req: Request, res: Response) => {
 
 export const deleteUser = async (req: Request, res: Response) => {
   try {
-    const { id } = req.params;
-    const user = await users.findByPk(id);
+    const id = req.params.id;
+    const user = await users.findByPk(id as string);
     if (!user || !user.getDataValue('active')) {
       return res.status(404).json({ message: "User not found" });
     }

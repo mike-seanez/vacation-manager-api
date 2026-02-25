@@ -152,8 +152,8 @@ export const checkVacationElegibility = async (req: Request, res: Response) => {
 
 export const getVacationById = async (req: Request, res: Response) => {
     try {
-        const { id } = req.params;
-        const vacation = await vacation_requests.findByPk(id);
+        const id = req.params.id;
+        const vacation = await vacation_requests.findByPk(id as string);
         if (!vacation) {
             return res.status(404).json({ message: "Vacation not found" });
         }
@@ -265,9 +265,9 @@ export const getRejectedVacationsByUserId = async (req: Request, res: Response) 
 
 export const acceptVacation = async (req: Request, res: Response) => {
     try {
-        const { id } = req.params;
+        const id = req.params.id;
         const user = (req as any).user as users;
-        const vacation = await vacation_requests.findByPk(id);
+        const vacation = await vacation_requests.findByPk(id as string);
         if (!vacation) {
             return res.status(404).json({ message: "Vacation not found" });
         }
@@ -318,10 +318,10 @@ export const acceptVacation = async (req: Request, res: Response) => {
 
 export const rejectVacation = async (req: Request, res: Response) => {
     try {
-        const { id } = req.params;
+        const id = req.params.id;
         const user = (req as any).user as users;
 
-        const vacation = await vacation_requests.findByPk(id);
+        const vacation = await vacation_requests.findByPk(id as string);
         if (!vacation) {
             return res.status(404).json({ message: "Vacation not found" });
         }

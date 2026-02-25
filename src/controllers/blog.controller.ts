@@ -52,8 +52,8 @@ export const getAllBlogEntries = async (req: Request, res: Response) => {
 // Get a blog entry by ID with associated blocks
 export const getBlogEntryById = async (req: Request, res: Response) => {
     try {
-        const { id } = req.params;
-        const entry = await blog_entries.findByPk(id, {
+        const id = req.params.id;
+        const entry = await blog_entries.findByPk(id as string, {
             include: [{ model: blog_blocks, as: 'blog_blocks' },
             { model: users, as: 'author' }
             ],
@@ -71,11 +71,11 @@ export const getBlogEntryById = async (req: Request, res: Response) => {
 // Update a blog entry
 export const updateBlogEntry = async (req: Request, res: Response) => {
     try {
-        const { id } = req.params;
+        const id = req.params.id;
         const { title, cover_image, blocks } = req.body;
         const user = (req as any).user as users;
 
-        const entry = await blog_entries.findByPk(id);
+        const entry = await blog_entries.findByPk(id as string);
         if (!entry) {
             return res.status(404).json({ message: "Blog entry not found" });
         }
@@ -114,10 +114,10 @@ export const updateBlogEntry = async (req: Request, res: Response) => {
 // Delete a blog entry
 export const deleteBlogEntry = async (req: Request, res: Response) => {
     try {
-        const { id } = req.params;
+        const id = req.params.id;
         const user = (req as any).user as users;
 
-        const entry = await blog_entries.findByPk(id);
+        const entry = await blog_entries.findByPk(id as string);
         if (!entry) {
             return res.status(404).json({ message: "Blog entry not found" });
         }

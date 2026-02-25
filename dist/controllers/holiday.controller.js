@@ -37,7 +37,7 @@ const getAllHolidays = async (req, res) => {
 exports.getAllHolidays = getAllHolidays;
 const deleteHoliday = async (req, res) => {
     try {
-        const { id } = req.params;
+        const id = req.params.id;
         const holiday = await holidays_1.holidays.findByPk(id);
         if (!holiday) {
             return res.status(404).json({ message: "Holiday not found" });
@@ -53,7 +53,7 @@ const deleteHoliday = async (req, res) => {
 exports.deleteHoliday = deleteHoliday;
 const getHolidayById = async (req, res) => {
     try {
-        const { id } = req.params;
+        const id = req.params.id;
         const holiday = await holidays_1.holidays.findByPk(id);
         if (!holiday) {
             return res.status(404).json({ message: "Holiday not found" });
@@ -68,7 +68,7 @@ const getHolidayById = async (req, res) => {
 exports.getHolidayById = getHolidayById;
 const updateHoliday = async (req, res) => {
     try {
-        const { id } = req.params;
+        const id = req.params.id;
         const { description, date, year } = req.body;
         const holiday = await holidays_1.holidays.findByPk(id);
         if (!holiday) {
